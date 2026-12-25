@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora</title>
+<style>body{font-family:Inter,system-ui,sans-serif;margin:40px;color:#111}</style>
+</head>
+<body>
+<p id="msg">Loading latest Aurora…</p>
+<script>
+(async () => {
+  const msg = document.getElementById('msg');
+  try {
+    const r = await fetch('https://api.github.com/repos/wildy01/aurora/contents/', {
+      headers: { 'Accept': 'application/vnd.github+json' }
+    });
+    if (!r.ok) throw new Error('GitHub API ' + r.status);
+    const files = await r.json();
+    let best = null, bestN = -1;
+    for (const f of files) {
+      const m = /^aurora\.muse\.(\d+)\.html$/.exec(f.name);
+      if (m && +m[1] > bestN) { bestN = +m[1]; best = f.name; }
+    }
+    if (!best) throw new Error('No aurora.muse.<number>.html found');
+    const html = await (await fetch(best, { cache: 'no-store' })).text();
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    msg.textContent = 'Could not load latest Aurora: ' + e.message +
+      ' — open the highest aurora.muse.<number>.html file in the repo manually.';
+  }
+})();
+</script>
+</body>
+</html>
